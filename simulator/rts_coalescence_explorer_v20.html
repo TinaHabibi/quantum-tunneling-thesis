@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTS Spectral Coalescence Explorer v20</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:#141414;color:#e8e8e8;padding:4.5rem 2rem 3rem;min-height:100vh;}
+::-webkit-scrollbar{width:5px;} ::-webkit-scrollbar-track{background:#1a1a1a;} ::-webkit-scrollbar-thumb{background:#374151;border-radius:3px;}
+
+.page-title{font-size:17px;font-weight:600;color:#c4c4c4;letter-spacing:.01em;margin-bottom:.2rem;max-width:1200px;margin-left:auto;margin-right:auto;}
+.page-subtitle{font-size:12px;color:#4b5563;margin-bottom:1.6rem;max-width:1200px;margin-left:auto;margin-right:auto;}
+
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start;max-width:1200px;margin:0 auto;}
+
+.ctrl-row{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:13px;}
+.ctrl-row label{width:90px;flex-shrink:0;color:#9ca3af;}
+.ctrl-row input[type=range]{flex:1;min-width:0;-webkit-appearance:none;height:8px;border-radius:4px;outline:none;cursor:pointer;overflow:visible;}
+.ctrl-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#7F77DD;cursor:pointer;margin-top:-4px;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.ctrl-row input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#7F77DD;border:none;cursor:pointer;}
+.ctrl-row input[type=range]::-moz-range-track{background:#3a3f4b;border-radius:3px;height:4px;}
+.ctrl-row input[type=range]::-moz-range-progress{background:#7F77DD;border-radius:3px;height:4px;}
+.ctrl-row .val{width:60px;font-size:12px;font-weight:500;font-family:'Courier New',monospace;color:#e8e8e8;text-align:left;background:#1f2937;border:1px solid #374151;border-radius:4px 0 0 4px;padding:1px 4px;outline:none;border-right:none;}
+.ctrl-row .val:focus{border-color:#7F77DD;}
+.spin-box{display:flex;align-items:stretch;flex-shrink:0;}
+.spin-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;background:#1f2937;border:1px solid #374151;border-radius:0 4px 4px 0;cursor:pointer;padding:0 3px;gap:0;user-select:none;font-size:8px;line-height:1;color:#9ca3af;}
+.spin-btn:hover{background:#374151;color:#e8e8e8;}
+.spin-btn span{display:block;line-height:1.1;}
+
+.sh{font-size:11px;font-weight:600;color:#6b7280;letter-spacing:.07em;text-transform:uppercase;margin:11px 0 3px;}
+.row-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:11px 0 3px;}
+.row-head .sh{margin:0;}
+
+.lbtn{font-size:11px;padding:2px 7px;border-radius:4px;cursor:pointer;border:1px solid #374151;background:#1f2937;color:#9ca3af;user-select:none;white-space:nowrap;flex-shrink:0;transition:background .12s,color .12s;}
+.lbtn.on{background:#1e3a5f;color:#93c5fd;border-color:#3b82f6;}
+.lbtn.on-w{background:#78350f;color:#fcd34d;border-color:#f59e0b;}
+
+.div{height:1px;background:#2a2a2a;margin:9px 0;}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:500;}
+.bg{background:#78350f;color:#fcd34d;} .ba{background:#064e3b;color:#6ee7b7;} .br{background:#7f1d1d;color:#fca5a5;}
+
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:7px 0;}
+.st{display:flex;flex-direction:column;}
+.st span:first-child{font-size:11px;color:#6b7280;}
+.st span:last-child{font-size:13px;font-weight:600;font-family:'Courier New',monospace;color:#e8e8e8;}
+
+.comp-box{display:flex;align-items:center;gap:7px;margin:4px 0 3px;padding:6px 9px;border-radius:6px;border:1px solid #2a2a2a;background:#1a1a1a;}
+.comp-box label{font-size:12px;color:#6b7280;white-space:nowrap;flex-shrink:0;}
+.comp-box input[type=range]{flex:1;min-width:0;accent-color:#f59e0b;}
+.comp-box .val{width:42px;font-size:12px;font-weight:500;font-family:'Courier New',monospace;color:#e8e8e8;text-align:right;flex-shrink:0;}
+
+.ewin-btn{font-size:11px;padding:4px 2px;border-radius:4px;cursor:pointer;border:1px solid #374151;background:#1f2937;color:#9ca3af;user-select:none;text-align:center;transition:background .12s,color .12s;}
+.ewin-btn:hover{background:#374151;color:#e8e8e8;}
+.ewin-active{background:#1e3a5f !important;color:#93c5fd !important;border-color:#3b82f6 !important;}
+.pair-box{padding:6px 9px;border-radius:6px;border:1px solid #2a2a2a;background:#1a1a1a;margin:4px 0;}
+.pair-box select{background:#1f2937;color:#e8e8e8;border:1px solid #374151;border-radius:4px;font-size:12px;padding:2px 4px;cursor:pointer;}
+
+.charts-col{display:flex;flex-direction:column;gap:10px;}
+.cw{position:relative;width:100%;}
+</style>
+</head>
+<body>
+
+<div class="page-title">Resonant Tunneling Structure — Spectral Coalescence Explorer</div>
+<div class="page-subtitle">Triple-barrier 1D TMM · m* = m₀</div>
+<div class="page-subtitle" style="color:#374151;font-size:11px;margin-top:2px;">Click a value box to edit · ↑↓ = ±0.01 · ←→ = ±0.1 · Shift+↑↓ = ±0.001 (L<sub>w</sub> only) · ▲▼ buttons = ±0.01</div>
+
+<div class="layout">
+
+<!-- ═══ LEFT CONTROLS ═══ -->
+<div style="min-width:0;">
+
+  <!-- Top bar: presets + undo/redo -->
+  <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap;">
+    <button class="lbtn" id="btnPreset1" style="padding:4px 9px;">Default</button>
+    <button class="lbtn" id="btnPreset2" style="padding:4px 9px;">E<sub>c</sub>=V<sub>0</sub></button>
+    <span style="flex:1;"></span>
+    <button class="lbtn" id="btnUndo" style="padding:4px 9px;" onclick="undo()">&#8617; undo</button>
+    <button class="lbtn" id="btnRedo" style="padding:4px 9px;" onclick="redo()">&#8618; redo</button>
+  </div>
+
+  <!-- Barrier thicknesses -->
+  <div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px;margin:11px 0 3px;">
+    <span class="sh" style="margin:0;">Barrier thicknesses</span>
+    <span class="lbtn on" id="btnLinkL" style="white-space:nowrap;">L<sub>b1</sub>·L<sub>b3</sub></span>
+    <span class="lbtn" id="btnLinkLAll" style="white-space:nowrap;">all L<sub>b</sub></span>
+  </div>
+  <div class="ctrl-row"><label>L<sub>b1</sub> (nm)</label><input type="range" id="sLb1" min="0.10" max="6.00" step="0.01" value="0.75"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vLb1"><div class="spin-btn" id="spn_vLb1"><span id="spnu_vLb1">▲</span><span id="spnd_vLb1">▼</span></div></div></div>
+  <div class="ctrl-row"><label>L<sub>b2</sub> (nm)</label><input type="range" id="sLb2" min="0.10" max="6.00" step="0.01" value="2.20"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vLb2"><div class="spin-btn" id="spn_vLb2"><span id="spnu_vLb2">▲</span><span id="spnd_vLb2">▼</span></div></div></div>
+  <div class="ctrl-row"><label>L<sub>b3</sub> (nm)</label><input type="range" id="sLb3" min="0.10" max="6.00" step="0.01" value="0.75"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vLb3"><div class="spin-btn" id="spn_vLb3"><span id="spnu_vLb3">▲</span><span id="spnd_vLb3">▼</span></div></div></div>
+
+  <!-- Barrier energies -->
+  <div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px;margin:11px 0 3px;">
+    <span class="sh" style="margin:0;">Barrier energies</span>
+    <span class="lbtn" id="btnLinkV13" style="white-space:nowrap;">V<sub>b1</sub>·V<sub>b3</sub></span>
+    <span class="lbtn on" id="btnLinkV" style="white-space:nowrap;">all V<sub>b</sub></span>
+  </div>
+  <div class="ctrl-row"><label>V<sub>b1</sub> (eV)</label><input type="range" id="sVb1" min="0.30" max="4.00" step="0.01" value="1.00"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vVb1"><div class="spin-btn" id="spn_vVb1"><span id="spnu_vVb1">▲</span><span id="spnd_vVb1">▼</span></div></div></div>
+  <div class="ctrl-row"><label>V<sub>b2</sub> (eV)</label><input type="range" id="sVb2" min="0.30" max="4.00" step="0.01" value="1.00"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vVb2"><div class="spin-btn" id="spn_vVb2"><span id="spnu_vVb2">▲</span><span id="spnd_vVb2">▼</span></div></div></div>
+  <div class="ctrl-row"><label>V<sub>b3</sub> (eV)</label><input type="range" id="sVb3" min="0.30" max="4.00" step="0.01" value="1.00"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vVb3"><div class="spin-btn" id="spn_vVb3"><span id="spnu_vVb3">▲</span><span id="spnd_vVb3">▼</span></div></div></div>
+
+  <!-- Well widths -->
+  <div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px;margin:11px 0 3px;">
+    <span class="sh" style="margin:0;">Well widths</span>
+    <span style="display:inline-block;width:1px;"></span>
+    <span class="lbtn on" id="btnLinkW" style="white-space:nowrap;">L<sub>w1</sub>·L<sub>w2</sub></span>
+  </div>
+  <div class="ctrl-row"><label>L<sub>w1</sub> (nm)</label><input type="range" id="sLw1" min="0.001" max="4.00" step="0.001" value="0.065"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vLw1"><div class="spin-btn" id="spn_vLw1"><span id="spnu_vLw1">▲</span><span id="spnd_vLw1">▼</span></div></div></div>
+  <div class="ctrl-row"><label>L<sub>w2</sub> (nm)</label><input type="range" id="sLw2" min="0.001" max="4.00" step="0.001" value="0.065"><div class="spin-box"><input type="text" inputmode="decimal" class="val" id="vLw2"><div class="spin-btn" id="spn_vLw2"><span id="spnu_vLw2">▲</span><span id="spnd_vLw2">▼</span></div></div></div>
+
+  <div class="div"></div>
+
+  <!-- Custom linked sweep -->
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+    <span class="sh" style="margin:0;">Custom sweep</span>
+    <span class="lbtn" id="btnPair">off</span>
+  </div>
+  <div class="pair-box" id="pairBox">
+    <!-- Param toggle buttons -->
+    <div style="font-size:10px;color:#4b5563;margin-bottom:4px;">Click params to include. Enter amount per unit sweep.</div>
+    <div id="pairParamGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-bottom:6px;">
+      <!-- rows generated by JS -->
+    </div>
+    <!-- Slider -->
+    <div class="comp-box" id="pairRow" style="opacity:.35;pointer-events:none;margin:0;border:none;padding:0 2px;background:none;">
+      <label style="width:32px;font-size:11px;color:#6b7280;">sweep</label>
+      <input type="range" id="sPair" min="-100" max="100" step="0.1" value="0">
+      <span style="width:42px;font-size:12px;font-weight:500;font-family:'Courier New',monospace;color:#e8e8e8;text-align:right;flex-shrink:0;" id="vPair">0.00</span>
+    </div>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- E window -->
+  <div class="sh" style="margin-bottom:5px;">Energy window</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+    <button class="ewin-btn ewin-active" id="ewin-narrow" onclick="setEwin('narrow')">0.20–1.20</button>
+    <button class="ewin-btn" id="ewin-auto" onclick="setEwin('auto')">auto</button>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- Max param range -->
+  <div class="sh" style="margin-bottom:4px;">Parameter range max</div>
+  <div style="display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr;gap:4px;align-items:center;font-size:11px;color:#9ca3af;">
+    <span>L<sub>b</sub></span><input type="number" id="maxLb" value="6.00" min="1" max="20" step="0.5" style="background:#1f2937;border:1px solid #374151;border-radius:4px;color:#e8e8e8;font-size:11px;padding:1px 4px;outline:none;">
+    <span>V<sub>b</sub></span><input type="number" id="maxVb" value="4.00" min="0.5" max="10" step="0.5" style="background:#1f2937;border:1px solid #374151;border-radius:4px;color:#e8e8e8;font-size:11px;padding:1px 4px;outline:none;">
+    <span>L<sub>w</sub></span><input type="number" id="maxLw" value="4.00" min="0.1" max="10" step="0.5" style="background:#1f2937;border:1px solid #374151;border-radius:4px;color:#e8e8e8;font-size:11px;padding:1px 4px;outline:none;">
+  </div>
+
+  <div class="div"></div>
+
+  <!-- Export -->
+  <div style="display:flex;gap:5px;">
+    <button class="lbtn" id="btnExportParams" style="padding:4px 9px;flex:1;" onclick="exportParams()">export params</button>
+    <button class="lbtn" id="btnExport" style="padding:4px 9px;flex:1;" onclick="exportCSV()">export CSV</button>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- Status -->
+</div>
+<!-- ═══ RIGHT CHARTS ═══ -->
+<div class="charts-col">
+  <!-- T(E) -->
+  <div class="cw" style="height:240px;"><canvas id="cT" role="img" aria-label="Transmission vs energy"></canvas></div>
+  <!-- V(x) potential profile -->
+  <div class="cw" style="height:160px;"><canvas id="cV" role="img" aria-label="Potential profile"></canvas></div>
+  <!-- |psi|^2 combined -->
+  <div id="psi-legend" style="font-size:11px;color:#6b7280;margin-top:4px;letter-spacing:.05em;text-transform:uppercase;">
+    |ψ|²
+    <span style="margin-left:10px;color:#D85A30;">&#9632; E<sub>1</sub></span>
+    <span id="psi2label" style="margin-left:8px;color:#1D9E75;">&#9632; E<sub>2</sub></span>
+  </div>
+  <div class="cw" style="height:160px;"><canvas id="cPsi" role="img" aria-label="|psi|^2 at E1 and E2"></canvas></div>
+  <!-- Badge + stats below charts -->
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:4px;">
+    <div id="badge" class="badge ba"></div>
+    <div class="stats" style="margin:0;">
+      <div class="st"><span>T<sub>max</sub></span><span id="sTm1">—</span></div>
+      <div class="st"><span id="stat-e1-lbl">E<sub>1</sub> (eV)</span><span id="sE1">—</span></div>
+      <div class="st"><span id="stat-e2-lbl">E<sub>2</sub> (eV)</span><span id="sE2">—</span></div>
+      <div class="st"><span>ΔE (meV)</span><span id="sDE">—</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end layout -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ── Physics constants ──────────────────────────────────────────────────────
+const HBAR=1.0545715e-34, EQ=1.6021764e-19, M0=9.109382e-31;
+const LEAD=1.5e-9, PSI_PTS=1500;
+
+// ── State ──────────────────────────────────────────────────────────────────
+let linkL=true, linkV=true, linkW=true, linkV13=false, linkLAll=false, pairOn=false;
+// Pivot values for delta-link modes (all Lb, all Vb)
+let pivLb=[0,0,0], pivVb=[0,0,0], pivL13=[0,0], pivLw=[0,0];
+// ── Custom sweep state ──────────────────────────────────────────────────────
+// sweepParams: array of {id:'sLb2', amount:0.1, pivot:0}
+const SWEEP_PARAM_IDS=['sLb1','sLb2','sLb3','sLw1','sLw2','sVb1','sVb2','sVb3'];
+const SWEEP_PARAM_LABELS={sLb1:'Lb1',sLb2:'Lb2',sLb3:'Lb3',sVb1:'Vb1',sVb2:'Vb2',sVb3:'Vb3',sLw1:'Lw1',sLw2:'Lw2'};
+const SWEEP_DEFAULT_AMT={sLb1:0.1,sLb2:0.1,sLb3:0.1,sVb1:0.1,sVb2:0.1,sVb3:0.1,sLw1:0.01,sLw2:0.01};
+let sweepActive={}; // id -> true if active
+let sweepPivots={}; // id -> pivot value at sweep start
+let ewinMode='narrow'; // 'narrow'=0.20-1.20 | 'auto'=fixed window around peaks at click time
+let autoCenter=0.5;
+let pair_last=null, coalesced_last=null, single_last=null;
+let _lastRegs=null, _lastEs=null, _lastTs=null, _lastE1=null, _lastE2=null;
+
+const MERGE_THRESH=0.006, SEPARATE_THRESH=0.025, ANCHOR_WINDOW=0.030;
+const MAX_PAIR_DE=0.150;
+// Estimate FWHM linewidth of a peak from T(E) array
+function estimateLinewidth(Epeak, Es, Ts){
+  const imax=Es.reduce((bi,e,i)=>Math.abs(e-Epeak)<Math.abs(Es[bi]-Epeak)?i:bi,0);
+  const Tmax=Ts[imax]; const half=Tmax*0.5;
+  let lo=Es[0],hi=Es[Es.length-1];
+  for(let i=imax;i>0;i--){if(Ts[i]<half){lo=(Es[i]+Es[i+1])*0.5;break;}}
+  for(let i=imax;i<Es.length-1;i++){if(Ts[i]<half){hi=(Es[i]+Es[i-1])*0.5;break;}}
+  return Math.max(hi-lo, 1e-6);
+}
+let classifyEsTs=null; // set before classifyPeaks call each frame
+let wasCoalesced=false, prevDE=null, prevT=null, coalescedE=null;
+
+// ── Undo history ────────────────────────────────────────────────────────────
+const PARAM_IDS=['sLb1','sLb2','sLb3','sVb1','sVb2','sVb3','sLw1','sLw2'];
+const history=[];
+const redoStack=[];
+const MAX_HIST=80;
+let isUndoing=false;
+
+function captureState(){
+  const s={};
+  PARAM_IDS.forEach(id=>s[id]=getVal(id));
+  return s;
+}
+function pushHistory(){
+  if(isUndoing) return;
+  redoStack.length=0; // clear redo on new action
+  history.push(captureState());
+  if(history.length>MAX_HIST) history.shift();
+}
+function undo(){
+  if(history.length===0) return;
+  redoStack.push(captureState());
+  isUndoing=true;
+  const s=history.pop();
+  PARAM_IDS.forEach(id=>setSlider(id,s[id]));
+  isUndoing=false;
+  update(null);
+}
+function redo(){
+  if(redoStack.length===0) return;
+  history.push(captureState());
+  isUndoing=true;
+  const s=redoStack.pop();
+  PARAM_IDS.forEach(id=>setSlider(id,s[id]));
+  isUndoing=false;
+  update(null);
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function isWell(id){return id==='sLw1'||id==='sLw2';}
+function isFrac(id){return id==='sPair';}
+function fmt(id,v){return (id==='sLw1'||id==='sLw2')?v.toFixed(4):v.toFixed(3);}
+
+function getVal(id){return+document.getElementById(id).value;}
+function setSlider(id,v){
+  const el=document.getElementById(id);
+  v=Math.max(+el.min,Math.min(+el.max,v));
+  el.value=v;
+  const vid='v'+id.slice(1);
+  const nel=document.getElementById(vid);
+  if(nel){
+    if(nel.tagName==='INPUT') nel.value=fmt(id,v);
+    else nel.textContent=fmt(id,v);
+  }
+  if(el.type==='range'&&el.closest('.ctrl-row')) styleRangeSlider(el);
+}
+
+// Disable/enable the non-pair controls while pair mode is active
+function setPairMode(on){
+  const ctrlIds=['btnLinkL','btnLinkLAll','btnLinkV','btnLinkV13','btnLinkW'];
+  ctrlIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    if(on){
+      el.dataset.wasOn=el.classList.contains('on')||el.classList.contains('on-w')?'1':'0';
+      el.classList.remove('on','on-w');
+      el.style.opacity='.30';
+      el.style.pointerEvents='none';
+    } else {
+      el.style.opacity='';
+      el.style.pointerEvents='';
+      // restore previous visual state
+      if(el.dataset.wasOn==='1'){
+        el.classList.add('on');
+      }
+    }
+  });
+  // also grey out comp slider row
+}
+
+// ── Preset loader ───────────────────────────────────────────────────────────
+function loadPreset(name){
+  wasCoalesced=false;prevDE=null;prevT=null;coalescedE=null;
+  if(name==='default'){
+    ['sLb1','sLb3'].forEach(id=>setSlider(id,0.40));
+    setSlider('sLb2',0.40);
+    ['sLw1','sLw2'].forEach(id=>setSlider(id,0.60));
+    ['sVb1','sVb2','sVb3'].forEach(id=>setSlider(id,1.00));
+    // Run narrow first to populate pair_last, then switch to auto
+    ewinMode='narrow';
+    ['narrow','auto'].forEach(m=>{const el=document.getElementById('ewin-'+m);if(el)el.classList.toggle('ewin-active',m==='narrow');});
+    update(null);
+    setEwin('auto');
+  } else if(name==='ecv0'){
+    ['sLb1','sLb3'].forEach(id=>setSlider(id,0.75));
+    setSlider('sLb2',2.20);
+    ['sLw1','sLw2'].forEach(id=>setSlider(id,0.065));
+    ['sVb1','sVb2','sVb3'].forEach(id=>setSlider(id,1.00));
+    // Turn all link buttons off
+    linkL=false; linkLAll=false; linkV=false; linkV13=false; linkW=false;
+    document.getElementById('btnLinkL').classList.remove('on');
+    document.getElementById('btnLinkLAll').classList.remove('on');
+    document.getElementById('btnLinkV').classList.remove('on');
+    document.getElementById('btnLinkV13').classList.remove('on');
+    document.getElementById('btnLinkW').classList.remove('on');
+    ewinMode='narrow';
+    ['narrow','auto'].forEach(m=>{const el=document.getElementById('ewin-'+m);if(el)el.classList.toggle('ewin-active',m==='narrow');});
+    update(null);
+    setEwin('auto');
+  }
+  update(null);
+  // Initialize all delta-link pivots from current slider values
+  pivL13=[getVal('sLb1'),getVal('sLb3')];
+  pivLb=[getVal('sLb1'),getVal('sLb2'),getVal('sLb3')];
+  pivLw=[getVal('sLw1'),getVal('sLw2')];
+  pivVb=[getVal('sVb1'),getVal('sVb2'),getVal('sVb3')];
+}
+
+// ── UI wiring ──────────────────────────────────────────────────────────────
+document.getElementById('btnLinkL').addEventListener('click',()=>{
+  if(pairOn)return;
+  linkL=!linkL; document.getElementById('btnLinkL').classList.toggle('on',linkL);
+  if(linkL) pivL13=[getVal('sLb1'),getVal('sLb3')];
+  update(null);
+});
+document.getElementById('btnLinkLAll').addEventListener('click',()=>{
+  if(pairOn)return;
+  linkLAll=!linkLAll;
+  document.getElementById('btnLinkLAll').classList.toggle('on',linkLAll);
+  if(linkLAll){pivLb=[getVal('sLb1'),getVal('sLb2'),getVal('sLb3')];}
+  update(null);
+});
+document.getElementById('btnLinkV').addEventListener('click',()=>{
+  if(pairOn)return;
+  linkV=!linkV; document.getElementById('btnLinkV').classList.toggle('on',linkV);
+  if(linkV){linkV13=false;document.getElementById('btnLinkV13').classList.remove('on');
+            pivVb=[getVal('sVb1'),getVal('sVb2'),getVal('sVb3')];}
+  update(null);
+});
+document.getElementById('btnLinkV13').addEventListener('click',()=>{
+  if(pairOn)return;
+  linkV13=!linkV13; document.getElementById('btnLinkV13').classList.toggle('on',linkV13);
+  if(linkV13){linkV=false;document.getElementById('btnLinkV').classList.remove('on');}
+  update(null);
+});
+document.getElementById('btnLinkW').addEventListener('click',()=>{if(pairOn)return;linkW=!linkW;document.getElementById('btnLinkW').classList.toggle('on',linkW);if(linkW)pivLw=[getVal('sLw1'),getVal('sLw2')];update(null);});
+
+
+
+// ── Custom sweep UI ─────────────────────────────────────────────────────────
+function buildSweepGrid(){
+  const grid=document.getElementById('pairParamGrid');
+  if(!grid)return;
+  grid.innerHTML='';
+  const groups=[
+    {label:'Lb', ids:['sLb1','sLb2','sLb3']},
+    {label:'Lw', ids:['sLw1','sLw2']},
+    {label:'Vb', ids:['sVb1','sVb2','sVb3']},
+  ];
+  // Header row
+  groups.forEach(g=>{
+    const h=document.createElement('div');
+    h.style.cssText='font-size:10px;color:#4b5563;text-align:center;margin-bottom:2px;';
+    h.textContent=g.label;
+    grid.appendChild(h);
+  });
+  // Param rows
+  const maxRows=Math.max(...groups.map(g=>g.ids.length));
+  for(let r=0;r<maxRows;r++){
+    groups.forEach(g=>{
+      const id=g.ids[r];
+      if(!id){grid.appendChild(document.createElement('div'));return;}
+      const isActive=!!sweepActive[id];
+      // Format: show at least 2dp, more if stored value has more
+      const rawAmt=sweepActive[id+'_amt']!==undefined?sweepActive[id+'_amt']:SWEEP_DEFAULT_AMT[id];
+      const displayAmt=Number.isInteger(rawAmt)?rawAmt.toFixed(2):String(parseFloat(rawAmt.toFixed(6))).includes('.')?rawAmt:rawAmt.toFixed(2);
+      const cell=document.createElement('div');
+      cell.style.cssText='display:flex;align-items:center;gap:2px;';
+      cell.innerHTML=`<button class="lbtn sweep-param-btn${isActive?' on-w':''}" data-sid="${id}" style="padding:2px 5px;font-size:11px;flex-shrink:0;">${SWEEP_PARAM_LABELS[id]}</button><input type="text" inputmode="decimal" id="sweepAmt_${id}" value="${typeof rawAmt==='number'?rawAmt.toFixed(Math.max(2,String(rawAmt).replace(/.*\./,'').length)):rawAmt}" style="background:#1f2937;border:1px solid ${isActive?'#f59e0b':'#374151'};border-radius:3px;color:${isActive?'#fcd34d':'#9ca3af'};font-size:10px;padding:1px 2px;outline:none;width:38px;min-width:0;text-align:right;" placeholder="Δ">`;
+      grid.appendChild(cell);
+      // Click param button: toggle active
+      cell.querySelector('.sweep-param-btn').addEventListener('click',()=>{
+        sweepActive[id]=!sweepActive[id];
+        if(sweepActive[id]&&!pairOn) activateSweep();
+        buildSweepGrid();
+      });
+      // Click amount box: activate param + sweep
+      cell.querySelector('input').addEventListener('focus',()=>{
+        if(!sweepActive[id]){sweepActive[id]=true;if(!pairOn)activateSweep();buildSweepGrid();}
+      });
+      // Store amount on change
+      cell.querySelector('input').addEventListener('change',function(){
+        const v=parseFloat(this.value);
+        if(!isNaN(v)) sweepActive[id+'_amt']=v;
+      });
+    });
+  }
+}
+
+function activateSweep(){
+  pairOn=true;
+  const btn=document.getElementById('btnPair');
+  if(btn){btn.textContent='on';btn.classList.add('on-w');}
+  const row=document.getElementById('pairRow');
+  if(row){row.style.opacity='1';row.style.pointerEvents='auto';}
+  SWEEP_PARAM_IDS.forEach(id=>{sweepPivots[id]=getVal(id);});
+  const sp=document.getElementById('sPair');if(sp){sp.value=0;}
+  const vp=document.getElementById('vPair');if(vp)vp.textContent='0.00';
+  setPairMode(true);
+}
+
+document.getElementById('btnPair').addEventListener('click',()=>{
+  pairOn=!pairOn;
+  const btn=document.getElementById('btnPair');
+  btn.textContent=pairOn?'on':'off'; btn.classList.toggle('on-w',pairOn);
+  const row=document.getElementById('pairRow');
+  row.style.opacity=pairOn?'1':'.35'; row.style.pointerEvents=pairOn?'auto':'none';
+  if(pairOn){
+    // Capture pivots for all active params
+    SWEEP_PARAM_IDS.forEach(id=>{sweepPivots[id]=getVal(id);});
+    const sp=document.getElementById('sPair');if(sp){sp.value=0;}
+    const vp=document.getElementById('vPair');if(vp)vp.textContent='0.00';
+  }
+  setPairMode(pairOn);
+  update(null);
+});
+
+buildSweepGrid();
+
+function setEwin(mode){
+  ewinMode=mode;
+  if(mode==='auto'){
+    // Capture peak center right now, once
+    if(pair_last) autoCenter=(pair_last[0].E+pair_last[1].E)/2;
+    else if(coalesced_last) autoCenter=coalesced_last.E;
+    else if(single_last) autoCenter=single_last.E;
+    const el=document.getElementById('ewin-auto');
+    if(el) el.textContent='auto';
+  } else {
+    const el=document.getElementById('ewin-auto');
+    if(el) el.textContent='auto';
+  }
+  ['narrow','auto'].forEach(m=>{
+    const el=document.getElementById('ewin-'+m);
+    if(el) el.classList.toggle('ewin-active',m===mode);
+  });
+  update(null);
+}
+
+document.getElementById('btnPreset1').addEventListener('click',()=>loadPreset('default'));
+document.getElementById('btnPreset2').addEventListener('click',()=>loadPreset('ecv0'));
+
+function buildRegions(Lb1,Vb1,Lb2,Vb2,Lb3,Vb3,Lw1,Lw2){
+  return[[LEAD,0],[Lb1,Vb1],[Lw1,0],[Lb2,Vb2],[Lw2,0],[Lb3,Vb3],[LEAD,0]];
+}
+
+function calcT(E,regs){
+  const k0=2*EQ*M0;
+  function kap(V){const d=k0*(E-V);return d>=0?{r:Math.sqrt(d)/HBAR,i:0}:{r:0,i:Math.sqrt(-d)/HBAR};}
+  // Expand to flat segments (SEG=20 per region) matching MATLAB build_grid
+  const SEG=20;
+  const ks=[],dls=[];
+  for(const[L,V] of regs){const dl=L/SEG,kv=kap(V);for(let s=0;s<SEG;s++){ks.push(kv);dls.push(dl);}}
+  const N=ks.length;
+
+  // tmat(kn, kn1, dl) — identical to MATLAB tmat:
+  // r=kn1/kn, ec=exp(-i*kn*dl), ed=exp(+i*kn*dl)
+  // p = 0.5*[(1+r)*ec,(1-r)*ec;(1-r)*ed,(1+r)*ed]
+  function tmat(kn,kn1,dl){
+    const kn2=kn.r*kn.r+kn.i*kn.i;
+    let rR,rI;
+    if(kn2<1e-60){rR=1;rI=0;}
+    else{rR=(kn1.r*kn.r+kn1.i*kn.i)/kn2;rI=(kn1.i*kn.r-kn1.r*kn.i)/kn2;}
+    const ecR=Math.exp(kn.i*dl)*Math.cos(-kn.r*dl),ecI=Math.exp(kn.i*dl)*Math.sin(-kn.r*dl);
+    const edR=Math.exp(-kn.i*dl)*Math.cos(kn.r*dl),edI=Math.exp(-kn.i*dl)*Math.sin(kn.r*dl);
+    const p1r=1+rR,p1i=rI,m1r=1-rR,m1i=-rI;
+    return{
+      a:0.5*(p1r*ecR-p1i*ecI), b:0.5*(p1r*ecI+p1i*ecR),
+      c:0.5*(m1r*ecR-m1i*ecI), d:0.5*(m1r*ecI+m1i*ecR),
+      e:0.5*(m1r*edR-m1i*edI), f:0.5*(m1r*edI+m1i*edR),
+      g:0.5*(p1r*edR-p1i*edI), h:0.5*(p1r*edI+p1i*edR)
+    };
+  }
+
+  // bigP = eye(2); for n=0..N-2: bigP = bigP * tmat(ks[n], ks[n+1], dls[n])
+  let p00r=1,p00i=0,p01r=0,p01i=0,p10r=0,p10i=0,p11r=1,p11i=0;
+  for(let n=0;n<N-1;n++){
+    const t=tmat(ks[n],ks[n+1],dls[n]);
+    const n00r=p00r*t.a-p00i*t.b+p01r*t.e-p01i*t.f;
+    const n00i=p00r*t.b+p00i*t.a+p01r*t.f+p01i*t.e;
+    const n01r=p00r*t.c-p00i*t.d+p01r*t.g-p01i*t.h;
+    const n01i=p00r*t.d+p00i*t.c+p01r*t.h+p01i*t.g;
+    const n10r=p10r*t.a-p10i*t.b+p11r*t.e-p11i*t.f;
+    const n10i=p10r*t.b+p10i*t.a+p11r*t.f+p11i*t.e;
+    const n11r=p10r*t.c-p10i*t.d+p11r*t.g-p11i*t.h;
+    const n11i=p10r*t.d+p10i*t.c+p11r*t.h+p11i*t.g;
+    p00r=n00r;p00i=n00i;p01r=n01r;p01i=n01i;
+    p10r=n10r;p10i=n10i;p11r=n11r;p11i=n11i;
+  }
+
+  // T = |1/bigP(1,1)|^2 = 1/(|p00|^2)
+  const den=p00r*p00r+p00i*p00i;
+  if(!isFinite(den)||den===0){
+    // Overflow fallback: log-scale version for very thick barriers
+    let a=1,b=0,c=0,dd=0,e=0,ff=0,g=1,hh=0,logS=0;
+    function mmul(t00r,t00i,t01r,t01i,t10r,t10i,t11r,t11i){
+      const n00r=t00r*a-t00i*b+t01r*e-t01i*ff,n00i=t00r*b+t00i*a+t01r*ff+t01i*e;
+      const n01r=t00r*c-t00i*dd+t01r*g-t01i*hh,n01i=t00r*dd+t00i*c+t01r*hh+t01i*g;
+      const n10r=t10r*a-t10i*b+t11r*e-t11i*ff,n10i=t10r*b+t10i*a+t11r*ff+t11i*e;
+      const n11r=t10r*c-t10i*dd+t11r*g-t11i*hh,n11i=t10r*dd+t10i*c+t11r*hh+t11i*g;
+      a=n00r;b=n00i;c=n01r;dd=n01i;e=n10r;ff=n10i;g=n11r;hh=n11i;
+      const norm=Math.sqrt(a*a+b*b+c*c+dd*dd+e*e+ff*ff+g*g+hh*hh);
+      if(norm>1e8||norm<1e-8){logS+=Math.log(norm);const inv=1/norm;a*=inv;b*=inv;c*=inv;dd*=inv;e*=inv;ff*=inv;g*=inv;hh*=inv;}
+    }
+    for(let n=0;n<N-1;n++){
+      const t=tmat(ks[n],ks[n+1],dls[n]);
+      const n00r=a*t.a-b*t.b+c*t.e-dd*t.f,n00i=a*t.b+b*t.a+c*t.f+dd*t.e;
+      const n01r=a*t.c-b*t.d+c*t.g-dd*t.h,n01i=a*t.d+b*t.c+c*t.h+dd*t.g;
+      const n10r=e*t.a-ff*t.b+g*t.e-hh*t.f,n10i=e*t.b+ff*t.a+g*t.f+hh*t.e;
+      const n11r=e*t.c-ff*t.d+g*t.g-hh*t.h,n11i=e*t.d+ff*t.c+g*t.h+hh*t.g;
+      a=n00r;b=n00i;c=n01r;dd=n01i;e=n10r;ff=n10i;g=n11r;hh=n11i;
+      const norm=Math.sqrt(a*a+b*b+c*c+dd*dd+e*e+ff*ff+g*g+hh*hh);
+      if(norm>1e8||norm<1e-8){logS+=Math.log(norm);const inv=1/norm;a*=inv;b*=inv;c*=inv;dd*=inv;e*=inv;ff*=inv;g*=inv;hh*=inv;}
+    }
+    const logDen2=Math.log(a*a+b*b)*.5+logS;
+    const logT=-2*logDen2;
+    return logT>-700?Math.exp(logT):0;
+  }
+  return 1/den;
+}
+
+function computePsi(Eres,regs){
+  const k0=2*EQ*M0;
+  function kap(V){const d=k0*(Eres-V);
+    return d>=0?{r:Math.sqrt(d)/HBAR,i:0}:{r:0,i:Math.sqrt(-d)/HBAR};}
+  // Expand to flat segments (SEG=20 per region) matching MATLAB build_grid
+  const SEG=20;
+  const ks2=[],dls2=[],xseg_flat=[0];
+  for(const[L,V] of regs){
+    const dl=L/SEG,kv=kap(V);
+    for(let s=0;s<SEG;s++){ks2.push(kv);dls2.push(dl);xseg_flat.push(xseg_flat[xseg_flat.length-1]+dl);}
+  }
+  const N=ks2.length;
+  // region boundaries for kvec lookup (dense eval uses flat k directly)
+  const kvec=ks2;  // flat k array, one per segment
+
+  // ── tmat(kn, kn1, dl): exactly matches MATLAB tmat ──────────────────────
+  // r = kn1/kn (complex), ec=exp(-i*kn*dl), ed=exp(+i*kn*dl)
+  // p = 0.5 * [(1+r)*ec, (1-r)*ec; (1-r)*ed, (1+r)*ed]
+  // Returns {a,b,c,d} = real/imag parts of [[p00,p01],[p10,p11]]
+  function tmat(kn,kn1,dl){
+    // r = kn1/kn (complex divide)
+    const kn2=kn.r*kn.r+kn.i*kn.i;
+    let rR,rI;
+    if(kn2<1e-60){rR=1;rI=0;}
+    else{rR=(kn1.r*kn.r+kn1.i*kn.i)/kn2;rI=(kn1.i*kn.r-kn1.r*kn.i)/kn2;}
+    // ec = exp(-i*kn*dl) where kn=kn.r+i*kn.i
+    // -i*kn*dl = -i*(kn.r+i*kn.i)*dl = kn.i*dl - i*kn.r*dl
+    const ecR=Math.exp(kn.i*dl)*Math.cos(-kn.r*dl);
+    const ecI=Math.exp(kn.i*dl)*Math.sin(-kn.r*dl);
+    // ed = exp(+i*kn*dl)
+    const edR=Math.exp(-kn.i*dl)*Math.cos(kn.r*dl);
+    const edI=Math.exp(-kn.i*dl)*Math.sin(kn.r*dl);
+    // (1+r)*ec, (1-r)*ec, (1-r)*ed, (1+r)*ed  — all times 0.5
+    function cmul(ar,ai,br,bi){return{r:ar*br-ai*bi,i:ar*bi+ai*br};}
+    const p1r=rR+1,p1i=rI,m1r=1-rR,m1i=-rI;
+    const t00=cmul(p1r,p1i,ecR,ecI);
+    const t01=cmul(m1r,m1i,ecR,ecI);
+    const t10=cmul(m1r,m1i,edR,edI);
+    const t11=cmul(p1r,p1i,edR,edI);
+    return{
+      p00r:0.5*t00.r,p00i:0.5*t00.i,
+      p01r:0.5*t01.r,p01i:0.5*t01.i,
+      p10r:0.5*t10.r,p10i:0.5*t10.i,
+      p11r:0.5*t11.r,p11i:0.5*t11.i
+    };
+  }
+
+  // ── Build bigP = tmat(k0,k1,L0) * tmat(k1,k2,L1) * ... * tmat(k_{N-2},k_{N-1},L_{N-2}) ──
+  // MATLAB: bigP = eye(2); for n=1:N-1; bigP = bigP * tmat(k(n),k(n+1),dL(n)); end
+  let B00r=1,B00i=0,B01r=0,B01i=0,B10r=0,B10i=0,B11r=1,B11i=0;
+  function matmul(t){
+    const n00r=B00r*t.p00r-B00i*t.p00i+B01r*t.p10r-B01i*t.p10i;
+    const n00i=B00r*t.p00i+B00i*t.p00r+B01r*t.p10i+B01i*t.p10r;
+    const n01r=B00r*t.p01r-B00i*t.p01i+B01r*t.p11r-B01i*t.p11i;
+    const n01i=B00r*t.p01i+B00i*t.p01r+B01r*t.p11i+B01i*t.p11r;
+    const n10r=B10r*t.p00r-B10i*t.p00i+B11r*t.p10r-B11i*t.p10i;
+    const n10i=B10r*t.p00i+B10i*t.p00r+B11r*t.p10i+B11i*t.p10r;
+    const n11r=B10r*t.p01r-B10i*t.p01i+B11r*t.p11r-B11i*t.p11i;
+    const n11i=B10r*t.p01i+B10i*t.p01r+B11r*t.p11i+B11i*t.p11r;
+    B00r=n00r;B00i=n00i;B01r=n01r;B01i=n01i;
+    B10r=n10r;B10i=n10i;B11r=n11r;B11i=n11i;
+  }
+  for(let n=0;n<N-1;n++) matmul(tmat(ks2[n],ks2[n+1],dls2[n]));
+
+  // ── B_refl = bigP(2,1)/bigP(1,1) = B10/B00 (MATLAB 1-indexed) ──────────
+  const den=B00r*B00r+B00i*B00i;
+  const BrR=(B10r*B00r+B10i*B00i)/den;  // Re(B10/B00)
+  const BrI=(B10i*B00r-B10r*B00i)/den;  // Im(B10/B00)
+
+  // ── Propagate C_amp, D_amp: CD = tmat(k_n,k_{n+1},dL_n) \ [C_n; D_n] ──
+  // MATLAB backslash on 2x2: M\v = inv(M)*v
+  // inv([[a,b],[c,d]]) = 1/(ad-bc)*[[d,-b],[-c,a]]
+  function tmatInvMul(t,Cr,Ci,Dr,Di){
+    // det = p00*p11 - p01*p10
+    const dr=t.p00r*t.p11r-t.p00i*t.p11i-(t.p01r*t.p10r-t.p01i*t.p10i);
+    const di=t.p00r*t.p11i+t.p00i*t.p11r-(t.p01r*t.p10i+t.p01i*t.p10r);
+    const d2=dr*dr+di*di;
+    // [C'; D'] = (1/det)*[[p11,-p01],[-p10,p00]] * [C;D]
+    // C' = (p11*C - p01*D)/det
+    const nCr=(t.p11r*Cr-t.p11i*Ci)-(t.p01r*Dr-t.p01i*Di);
+    const nCi=(t.p11r*Ci+t.p11i*Cr)-(t.p01r*Di+t.p01i*Dr);
+    // D' = (-p10*C + p00*D)/det
+    const nDr=-(t.p10r*Cr-t.p10i*Ci)+(t.p00r*Dr-t.p00i*Di);
+    const nDi=-(t.p10r*Ci+t.p10i*Cr)+(t.p00r*Di+t.p00i*Dr);
+    // divide by det
+    return{
+      Cr:(nCr*dr+nCi*di)/d2, Ci:(nCi*dr-nCr*di)/d2,
+      Dr:(nDr*dr+nDi*di)/d2, Di:(nDi*dr-nDr*di)/d2
+    };
+  }
+
+  const Cr=new Float64Array(N),Ci=new Float64Array(N);
+  const Dr=new Float64Array(N),Di=new Float64Array(N);
+  Cr[0]=1; Ci[0]=0; Dr[0]=BrR; Di[0]=BrI;
+
+  for(let n=0;n<N-1;n++){
+    const t=tmat(ks2[n],ks2[n+1],dls2[n]);
+    const res=tmatInvMul(t,Cr[n],Ci[n],Dr[n],Di[n]);
+    Cr[n+1]=res.Cr; Ci[n+1]=res.Ci; Dr[n+1]=res.Dr; Di[n+1]=res.Di;
+  }
+
+  // ── Evaluate psi(x) = C*exp(ik*(x-x0)) + D*exp(-ik*(x-x0)) ─────────────
+  const xs=[],psi2=[];
+  const xTotal=xseg_flat[N];
+  for(let ip=0;ip<PSI_PTS;ip++){
+    const x=xTotal*ip/(PSI_PTS-1);
+    let seg=N-1;
+    for(let s=0;s<N-1;s++){if(x<=xseg_flat[s+1]+1e-15){seg=s;break;}}
+    const dx=x-xseg_flat[seg];
+    const k=ks2[seg];
+    // exp(ik*dx): k=k.r+i*k.i => ik*dx = i*k.r*dx - k.i*dx
+    const efR=Math.exp(-k.i*dx)*Math.cos(k.r*dx);
+    const efI=Math.exp(-k.i*dx)*Math.sin(k.r*dx);
+    const ebR=Math.exp(k.i*dx)*Math.cos(-k.r*dx);
+    const ebI=Math.exp(k.i*dx)*Math.sin(-k.r*dx);
+    const pr=(Cr[seg]*efR-Ci[seg]*efI)+(Dr[seg]*ebR-Di[seg]*ebI);
+    const pi_=(Cr[seg]*efI+Ci[seg]*efR)+(Dr[seg]*ebI+Di[seg]*ebR);
+    xs.push(x*1e9); psi2.push(pr*pr+pi_*pi_);
+  }
+  const mx=Math.max(...psi2)||1;
+  return{xs,psi2:psi2.map(v=>v/mx)};
+}
+
+function sweep(regs){
+  let Emin, Emax, NE;
+  if(ewinMode==='auto'){
+    const half=0.25;
+    Emin=Math.max(0.0, autoCenter-half);
+    Emax=Math.min(1.40, autoCenter+half);
+    NE=800;
+  } else {
+    Emin=0.20; Emax=1.20; NE=1200;
+  }
+  const Es=[],Ts=[];
+  for(let i=0;i<NE;i++){
+    const E=Emin+(Emax-Emin)*i/(NE-1);
+    Es.push(E);Ts.push(calcT(E,regs));
+  }
+  return{Es,Ts,Emin,Emax,NE};
+}
+
+function refinePeak(E0,regs,span){
+  const phi=(Math.sqrt(5)-1)/2;
+  let lo=E0-span,hi=E0+span;
+  for(let i=0;i<30;i++){
+    const m1=hi-(hi-lo)*phi,m2=lo+(hi-lo)*phi;
+    if(calcT(m1,regs)>calcT(m2,regs))hi=m2;else lo=m1;
+  }
+  const Ec=(lo+hi)/2;
+  return{E:Ec,T:calcT(Ec,regs)};
+}
+
+function findPeaks(Es,Ts,regs){
+  const raw=[];
+  for(let i=2;i<Ts.length-2;i++){
+    if(Ts[i]>Ts[i-1]&&Ts[i]>Ts[i+1]&&Ts[i]>0.04) raw.push(i);
+  }
+  const merged=[];
+  for(const idx of raw){
+    if(merged.length&&idx-merged[merged.length-1]<6){
+      if(Ts[idx]>Ts[merged[merged.length-1]])merged[merged.length-1]=idx;
+    }else merged.push(idx);
+  }
+  const Erange=Es[Es.length-1]-Es[0];
+  const span=Erange/Es.length*8;
+  return merged.map(i=>refinePeak(Es[i],regs,span));
+}
+
+function findClosestPair(peaks){
+  if(peaks.length<2)return null;
+  let minDE=Infinity,idx=0;
+  for(let i=0;i<peaks.length-1;i++){
+    const d=Math.abs(peaks[i+1].E-peaks[i].E);
+    if(d<minDE){minDE=d;idx=i;}
+  }
+  return{pair:[peaks[idx],peaks[idx+1]],dE:minDE,pairIdx:idx};
+}
+
+function classifyPeaks(peaks){
+  if(wasCoalesced){
+    const near=peaks.filter(p=>Math.abs(p.E-coalescedE)<=ANCHOR_WINDOW).sort((a,b)=>a.E-b.E);
+    if(near.length===0){
+      // No peaks near anchor — fully gone, reset
+      wasCoalesced=false;coalescedE=null;prevDE=null;prevT=null;
+      return{coalesced:null,pair:null,single:null,rest:[]};
+    }
+    if(near.length>=2){
+      const dE=Math.abs(near[1].E-near[0].E);
+      const best=near[0].T>=near[1].T?near[0]:near[1];
+      // Exit coalesced if peaks are clearly resolved — simple threshold, no hysteresis
+      if(dE>SEPARATE_THRESH){
+        wasCoalesced=false;coalescedE=null;prevDE=null;prevT=null;
+        return{coalesced:null,pair:[near[0],near[1]],single:null,rest:peaks.filter(p=>!near.includes(p)),dE};
+      }
+      coalescedE=best.E;prevDE=dE;prevT=best.T;
+      return{coalesced:best,pair:null,single:null,rest:peaks.filter(p=>!near.includes(p)),hiT:best.T>0.99};
+    }
+    // Single peak near anchor — if T<0.99, exit coalesced state entirely
+    if(near[0].T<0.99){
+      wasCoalesced=false;coalescedE=null;prevDE=null;prevT=null;
+      return{coalesced:null,pair:null,single:near[0],rest:peaks.filter(p=>p!==near[0]),postCoalesced:true};
+    }
+    coalescedE=near[0].E;prevDE=null;prevT=near[0].T;
+    return{coalesced:near[0],pair:null,single:null,rest:peaks.filter(p=>p!==near[0]),hiT:true};
+  }
+  if(peaks.length===0) return{coalesced:null,pair:null,single:null,rest:[]};
+  if(peaks.length===1) return{coalesced:null,pair:null,single:peaks[0],rest:[]};
+  const found=findClosestPair(peaks);
+  const dE=found.dE;
+  const rest=peaks.filter((_,i)=>i!==found.pairIdx&&i!==found.pairIdx+1);
+  const best=found.pair[0].T>=found.pair[1].T?found.pair[0]:found.pair[1];
+
+  // If the closest pair gap exceeds MAX_PAIR_DE these are unrelated peaks
+  // from different resonance families — treat each as a lone single
+  if(dE>MAX_PAIR_DE){
+    prevDE=null;prevT=null;
+    return{coalesced:null,pair:null,single:found.pair[0],rest:[found.pair[1],...rest]};
+  }
+
+  // Spectral coalescence criterion: ΔE < sqrt(Γ1 * Γ2)
+  // where Γ = FWHM linewidth of each peak. Falls back to MERGE_THRESH if no Es/Ts.
+  let isCoalesced=false;
+  if(classifyEsTs){
+    const g1=estimateLinewidth(found.pair[0].E,classifyEsTs.Es,classifyEsTs.Ts);
+    const g2=estimateLinewidth(found.pair[1].E,classifyEsTs.Es,classifyEsTs.Ts);
+    isCoalesced = dE < Math.sqrt(g1*g2);
+  } else {
+    isCoalesced = dE < MERGE_THRESH;
+  }
+
+  if(isCoalesced){
+    wasCoalesced=true;
+    coalescedE=(found.pair[0].E+found.pair[1].E)/2;
+    prevDE=dE;prevT=best.T;
+    // If T has already dropped below threshold, mark as post-coalescence (grey dot)
+    return{coalesced:best,pair:null,single:null,rest,hiT:best.T>0.99};
+  }
+  prevDE=dE;prevT=best.T;
+  return{coalesced:null,pair:found.pair,single:null,rest,dE};
+}
+
+// ── Charts ─────────────────────────────────────────────────────────────────
+const dark=true;
+const cLine='#7F77DD',cDot1='#D85A30',cDot2='#1D9E75',cDotC='#EF9F27';
+const cGrd='rgba(255,255,255,.07)',cAx='rgba(255,255,255,.45)';
+const cBrFill='rgba(55,138,221,.40)',cBrLine='#85B7EB';
+const cPsi1='#D85A30',cPsi2='#1D9E75';
+
+// Rainbow color pairs for resonance pairs (n=1,2,3,...)
+// Each entry: [colorA, colorB, mixedC] — A=lower E, B=upper E, C=coalescence
+const PAIR_COLORS=[
+  ['#E05A30','#2E9E6B','#8F7F50'],  // n=1: coral-red + teal-green, mix=warm olive
+  ['#4A7FE0','#D4A020','#8F8F30'],  // n=2: blue + amber, mix=khaki
+  ['#B040C0','#40B0A0','#786E90'],  // n=3: purple + cyan, mix=slate
+  ['#E07030','#3070E0','#886888'],  // n=4: orange + blue, mix=mauve
+];
+function pairColors(n){return PAIR_COLORS[Math.min(n-1,PAIR_COLORS.length-1)];}
+
+// Count antinodes (local maxima of |psi|^2) inside the quantum wells
+// Returns the quantum number n = antinodes per well (approx)
+function countAntinodes(psi2, xs, regs){
+  // Find well regions (V=0, not leads)
+  let x=0;
+  const wellRanges=[];
+  for(const[L,V] of regs){
+    if(V===0&&x>0.1e-9&&x<(regs.reduce((s,[l])=>s+l,0)-0.1e-9))
+      wellRanges.push([x*1e9,(x+L)*1e9]);
+    x+=L;
+  }
+  if(wellRanges.length===0)return 1;
+  // Count antinodes in first well
+  const[w0,w1]=wellRanges[0];
+  let count=0,inPeak=false,thresh=0;
+  const wellPsi=psi2.filter((_,i)=>xs[i]>=w0&&xs[i]<=w1);
+  if(wellPsi.length===0)return 1;
+  thresh=Math.max(...wellPsi)*0.3;
+  for(let i=1;i<wellPsi.length-1;i++){
+    if(!inPeak&&wellPsi[i]>thresh&&wellPsi[i]>=wellPsi[i-1]&&wellPsi[i]>=wellPsi[i+1]){
+      count++;inPeak=true;
+    } else if(wellPsi[i]<thresh*0.5){inPeak=false;}
+  }
+  return Math.max(1,count);
+}
+
+const chartT=new Chart(document.getElementById('cT'),{
+  type:'line',
+  data:{datasets:[
+    {data:[],borderColor:cLine,borderWidth:1.5,pointRadius:0,tension:0,fill:false},
+    {data:[],borderColor:cDot1,pointRadius:5,pointBackgroundColor:cDot1,showLine:false},
+    {data:[],borderColor:cDot2,pointRadius:5,pointBackgroundColor:cDot2,showLine:false},
+    {data:[],borderColor:cDotC,pointRadius:7,pointBackgroundColor:cDotC,pointStyle:'star',showLine:false}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,animation:false,
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'#1f2937',titleColor:'#9ca3af',bodyColor:'#e8e8e8',borderColor:'#374151',borderWidth:1,callbacks:{label:c=>`T=${c.parsed.y.toFixed(4)}  E=${c.parsed.x.toFixed(4)} eV`}}},
+    scales:{
+      x:{type:'linear',title:{display:true,text:'Energy E (eV)',color:cAx,font:{size:11}},grid:{color:cGrd},ticks:{color:cAx,font:{size:10},stepSize:0.05,callback:v=>Number.isFinite(v)?v.toFixed(2):''}},
+      y:{min:0,max:1.05,title:{display:true,text:'Transmission T',color:cAx,font:{size:11}},grid:{color:cGrd},ticks:{color:cAx,font:{size:10}}}
+    }
+  }
+});
+
+const chartV=new Chart(document.getElementById('cV'),{
+  type:'line',
+  data:{datasets:[
+    {data:[],borderColor:cBrLine,borderWidth:1,backgroundColor:'rgba(0,0,0,0)',pointRadius:0,tension:0,fill:false,stepped:'before',yAxisID:'y'},
+    {data:[],borderColor:cBrLine,borderWidth:1.5,backgroundColor:cBrFill,pointRadius:0,tension:0,fill:true,stepped:'before',yAxisID:'y'},
+    {data:[],borderColor:cBrLine,borderWidth:1.5,backgroundColor:cBrFill,pointRadius:0,tension:0,fill:true,stepped:'before',yAxisID:'y'},
+    {data:[],borderColor:cBrLine,borderWidth:1.5,backgroundColor:cBrFill,pointRadius:0,tension:0,fill:true,stepped:'before',yAxisID:'y'}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,animation:false,
+    plugins:{legend:{display:false},tooltip:{enabled:false}},
+    scales:{
+      x:{type:'linear',title:{display:true,text:'Position x (nm)',color:cAx,font:{size:10}},grid:{display:false},ticks:{color:cAx,font:{size:9},maxTicksLimit:8,callback:v=>v.toFixed(1)}},
+      y:{min:-0.05,display:true,position:'left',title:{display:true,text:'V (eV)',color:cAx,font:{size:10}},grid:{color:cGrd},ticks:{color:cAx,font:{size:9},maxTicksLimit:5,callback:v=>v.toFixed(1)}}
+    }
+  }
+});
+
+const chartPsi=new Chart(document.getElementById('cPsi'),{
+  type:'line',
+  data:{datasets:[
+    {data:[],borderColor:cBrLine,borderWidth:1,backgroundColor:'rgba(0,0,0,0)',pointRadius:0,tension:0,fill:false,stepped:'before',order:10,yAxisID:'y'},
+    {data:[],borderColor:cBrLine,borderWidth:1,backgroundColor:'rgba(55,138,221,.18)',pointRadius:0,tension:0,fill:true,stepped:'before',order:10,yAxisID:'y'},
+    {data:[],borderColor:cBrLine,borderWidth:1,backgroundColor:'rgba(55,138,221,.18)',pointRadius:0,tension:0,fill:true,stepped:'before',order:10,yAxisID:'y'},
+    {data:[],borderColor:cBrLine,borderWidth:1,backgroundColor:'rgba(55,138,221,.18)',pointRadius:0,tension:0,fill:true,stepped:'before',order:10,yAxisID:'y'},
+    {data:[],borderColor:cPsi1,borderWidth:1.5,pointRadius:0,tension:0,fill:false,order:1,yAxisID:'y2'},
+    {data:[],borderColor:cPsi2,borderWidth:1.5,pointRadius:0,tension:0,fill:false,order:2,yAxisID:'y2'}
+  ]},
+  options:{
+    responsive:true,maintainAspectRatio:false,animation:false,
+    plugins:{legend:{display:false},tooltip:{enabled:false}},
+    scales:{
+      x:{type:'linear',title:{display:true,text:'Position x (nm)',color:cAx,font:{size:10}},grid:{color:cGrd},ticks:{color:cAx,font:{size:9},maxTicksLimit:8,callback:v=>v.toFixed(1)}},
+      y:{display:true,position:'left',title:{display:true,text:'V (eV)',color:cAx,font:{size:10}},grid:{color:cGrd},ticks:{color:cAx,font:{size:9},maxTicksLimit:5,callback:v=>v.toFixed(1)},min:-0.05},
+      y2:{display:true,position:'right',title:{display:true,text:'|ψ|² (norm.)',color:cAx,font:{size:10}},grid:{display:false},ticks:{color:cAx,font:{size:9},maxTicksLimit:5},min:-0.05,max:1.15}
+    }
+  }
+});
+
+// ── Update ─────────────────────────────────────────────────────────────────
+function update(srcId){
+  // Update comp/pair span readouts when their sliders move
+  if(srcId==='sPair'){const el=document.getElementById('vPair');if(el)el.textContent=getVal('sPair').toFixed(2);}
+
+  if(linkL){
+    if(srcId==='sLb1') setSlider('sLb3',getVal('sLb1'));
+    else if(srcId==='sLb3') setSlider('sLb1',getVal('sLb3'));
+  }
+  if(linkLAll){
+      const ids=['sLb1','sLb2','sLb3'];
+      const idx=ids.indexOf(srcId);
+      if(idx>=0){
+        const delta=getVal(srcId)-pivLb[idx];
+        ids.forEach((id,i)=>{if(i!==idx){setSlider(id,pivLb[i]+delta);}});
+      }
+    }
+    if(linkV){
+      const ids=['sVb1','sVb2','sVb3'];
+      const idx=ids.indexOf(srcId);
+      if(idx>=0){
+        const delta=getVal(srcId)-pivVb[idx];
+        ids.forEach((id,i)=>{if(i!==idx){setSlider(id,pivVb[i]+delta);}});
+      }
+    }
+    if(linkV13){
+      if(srcId==='sVb1') setSlider('sVb3',getVal('sVb1'));
+      else if(srcId==='sVb3') setSlider('sVb1',getVal('sVb3'));
+    }
+    if(linkW){
+      if(srcId==='sLw1'){const d=getVal('sLw1')-pivLw[0];setSlider('sLw2',pivLw[1]+d);}
+      else if(srcId==='sLw2'){const d=getVal('sLw2')-pivLw[1];setSlider('sLw1',pivLw[0]+d);}
+    }
+
+  // Custom sweep — moves all active params by their amount * slider value
+  if(pairOn&&srcId==='sPair'){
+    const t=getVal('sPair');
+    SWEEP_PARAM_IDS.forEach(id=>{
+      if(!sweepActive[id])return;
+      const stored=sweepActive[id+'_amt'];
+      const amtEl=document.getElementById('sweepAmt_'+id);
+      const amt=stored!==undefined?stored:(amtEl?parseFloat(amtEl.value)||0:0);
+      setSlider(id,(sweepPivots[id]||0)+t*amt);
+    });
+  }
+
+  // Read all values and refresh display
+  const Lb1=getVal('sLb1'),Vb1=getVal('sVb1');
+  const Lb2=getVal('sLb2'),Vb2=getVal('sVb2');
+  const Lb3=getVal('sLb3'),Vb3=getVal('sVb3');
+  const Lw1=getVal('sLw1'),Lw2=getVal('sLw2');
+
+  ['Lb1','Lb2','Lb3','Vb1','Vb2','Vb3'].forEach(k=>{const el=document.getElementById('v'+k);if(el)el.value=getVal('s'+k).toFixed(3);});
+  document.getElementById('vLw1').value=Lw1.toFixed(4);
+  document.getElementById('vLw2').value=Lw2.toFixed(4);
+
+  const regs=buildRegions(Lb1*1e-9,Vb1,Lb2*1e-9,Vb2,Lb3*1e-9,Vb3,Lw1*1e-9,Lw2*1e-9);
+  const{Es,Ts,Emin,Emax}=sweep(regs);
+
+  // Update T(E) axis range
+  chartT.options.scales.x.min=Emin;
+  chartT.options.scales.x.max=Emax;
+  chartT.data.datasets[0].data=Es.map((e,i)=>({x:e,y:Ts[i]}));
+
+  const peaks=findPeaks(Es,Ts,regs);
+  classifyEsTs={Es,Ts};
+  const cl=classifyPeaks(peaks);
+  const{coalesced,pair,single}=cl;
+
+  // Store last known peaks for use by setEwin('auto') on next click
+  pair_last=pair; coalesced_last=coalesced; single_last=single;
+
+  // dataset[1]=coral E1 dot, dataset[2]=teal E2 dot, dataset[3]=star(amber T≈1) or gray dot (T<1)
+  chartT.data.datasets[1].data=pair?[{x:pair[0].E,y:pair[0].T}]:(single?[{x:single.E,y:single.T}]:[]);
+  chartT.data.datasets[2].data=pair?[{x:pair[1].E,y:pair[1].T}]:[];
+  if(coalesced){
+    const hiT=cl.hiT===true;
+    chartT.data.datasets[3].data=[{x:coalesced.E,y:coalesced.T}];
+    chartT.data.datasets[3].pointStyle=hiT?'star':'circle';
+    chartT.data.datasets[3].pointRadius=hiT?10:6;
+    chartT.data.datasets[3].borderColor=hiT?'#f59e0b':'#6b7280';
+    chartT.data.datasets[3].backgroundColor=hiT?'rgba(245,158,11,.5)':'rgba(107,114,128,.5)';
+  } else {
+    chartT.data.datasets[3].data=[];
+  }
+  chartT.update('none');
+
+  // Badge
+  const badge=document.getElementById('badge');
+  const dE=pair?(cl.dE*1000):null;
+  if(coalesced){
+    if(cl.hiT===true){
+      badge.textContent='coalesced — T=1';
+      badge.className='badge bg';
+    } else {
+      badge.textContent=`post-coalescence — T=${coalesced.T.toFixed(3)}`;
+      badge.className='badge br';
+    }
+  } else if(pair){
+    const m=dE<8;
+    badge.textContent=m?`near coalescence — ΔE=${dE.toFixed(2)} meV`:`two peaks — ΔE=${dE.toFixed(2)} meV`;
+    badge.className=m?'badge ba':'badge br';
+  } else if(single){
+    if(cl.postCoalesced){
+      badge.textContent=`post-coalescence — T=${single.T.toFixed(3)}`;
+      badge.className='badge br';
+    } else {
+      badge.textContent=`single peak — T=${single.T.toFixed(4)}`;badge.className='badge br';
+    }
+  } else {
+    badge.textContent='no resonances';badge.className='badge br';
+  }
+
+  const fp=coalesced||single||(pair?pair[0]:null);
+  document.getElementById('sTm1').textContent=fp?fp.T.toFixed(4):'—';
+  document.getElementById('sE1').textContent=fp?fp.E.toFixed(4):'—';
+  document.getElementById('sE2').textContent=pair?pair[1].E.toFixed(4):'—';
+  document.getElementById('sDE').textContent=dE!==null?dE.toFixed(2):'—';
+
+  // Potential profile — dataset 0: outline/leads, datasets 1/2/3: barrier 1/2/3
+  const maxV=Math.max(...regs.map(r=>r[1]));
+  chartV.options.scales.y.max=maxV*1.05+0.02;
+  chartPsi.options.scales.y.max=maxV*1.05+0.02;
+  let cx2=0;
+  // Build per-region x-ranges
+  const regX=[];
+  for(const[L] of regs){regX.push({x0:cx2,x1:cx2+L*1e9});cx2+=L*1e9;}
+
+  function barrierPts(ri){
+    const{x0,x1}=regX[ri];const V=regs[ri][1];
+    return[{x:x0,y:0},{x:x0,y:V},{x:x1,y:V},{x:x1,y:0}];
+  }
+  function outlinePts(){
+    let pts=[{x:0,y:0}],x=0;
+    for(const[L,V] of regs){pts.push({x,y:V});x+=L*1e9;pts.push({x,y:V});}
+    pts.push({x,y:0}); return pts;
+  }
+  const outline=outlinePts();
+  // dataset 0: full outline (no fill), datasets 1/2/3: barriers 1,3,5
+  for(const ch of[chartV,chartPsi]){
+    ch.data.datasets[0].data=outline;
+    ch.data.datasets[1].data=barrierPts(1);
+    ch.data.datasets[2].data=barrierPts(3);
+    ch.data.datasets[3].data=barrierPts(5);
+    ch.options.scales.x.min=0; ch.options.scales.x.max=cx2;
+  }
+  chartV.update('none');
+
+  // |psi|^2 combined panel — psi datasets are now [4] and [5]
+  const E1res=pair?pair[0].E:(coalesced?coalesced.E:(single?single.E:null));
+  const E2res=pair?pair[1].E:null;
+
+  // Detect pair quantum number n from antinode count, assign rainbow colors
+  let pairN=1;
+  let cols=pairColors(1); // default, updated after psi computed
+  let c1=cPsi1, c2=cPsi2;
+  if(E1res!==null){
+    const{xs,psi2}=computePsi(E1res,regs);
+    pairN=countAntinodes(psi2,xs,regs);
+    chartPsi.data.datasets[4].data=xs.map((x,i)=>({x,y:psi2[i]}));
+    cols=pairColors(pairN);
+    c1=cols[0]; c2=cols[1];
+    chartPsi.data.datasets[4].borderColor=c1;
+  } else {
+    chartPsi.data.datasets[4].data=[];
+  }
+  if(E2res!==null){
+    const{xs,psi2}=computePsi(E2res,regs);
+    chartPsi.data.datasets[5].data=xs.map((x,i)=>({x,y:psi2[i]}));
+    chartPsi.data.datasets[5].borderColor=c2;
+  } else {
+    chartPsi.data.datasets[5].data=[];
+  }
+
+  // Apply rainbow colors to T(E) dots (after cols is set)
+  cols=pairColors(pairN);
+  const cMix=cols[2];
+  const postC=cl.postCoalesced&&single;
+  chartT.data.datasets[1].borderColor=postC?'#6b7280':cols[0];
+  chartT.data.datasets[1].pointBackgroundColor=postC?'#6b7280':cols[0];
+  chartT.data.datasets[2].borderColor=cols[1];
+  chartT.data.datasets[2].pointBackgroundColor=cols[1];
+  if(coalesced){
+    const hiT=cl.hiT===true;
+    chartT.data.datasets[3].borderColor=hiT?cMix:'#6b7280';
+    chartT.data.datasets[3].backgroundColor=hiT?cMix+'88':'rgba(107,114,128,.5)';
+  }
+
+  // Update |psi|^2 legend labels and colors
+  const nLabel=pairN===1?'':` (n=${pairN})`;
+  const lblEl=document.getElementById('psi-legend');
+  const c1disp=postC?'#6b7280':cols[0];
+  const c2disp=postC?'#6b7280':cols[1];
+  const e1sub=postC?'*':(2*pairN-1);
+  if(lblEl) lblEl.innerHTML=`|ψ|² <span style="margin-left:10px;color:${c1disp};">&#9632; E<sub>${e1sub}</sub></span>${(pair&&!postC)?`<span id="psi2label" style="margin-left:8px;color:${c2disp};">&#9632; E<sub>${2*pairN}</sub></span>`:''}<span style="font-size:10px;color:#4b5563;margin-left:8px;">${nLabel}</span>`;
+
+  // Update stats labels
+  const e1lbl=document.getElementById('stat-e1-lbl');
+  const e2lbl=document.getElementById('stat-e2-lbl');
+  if(e1lbl){e1lbl.textContent=`E${2*pairN-1} (eV)`;e1lbl.style.color=cols[0];}
+  if(e2lbl){e2lbl.textContent=`E${2*pairN} (eV)`;e2lbl.style.color=cols[1];}
+
+  chartPsi.update('none');
+
+  // Cache for CSV export
+  _lastRegs=regs; _lastEs=Es; _lastTs=Ts; _lastE1=E1res; _lastE2=E2res;
+}
+
+// ── Barrier highlight ─────────────────────────────────────────────────────
+// Map param id → barrier dataset index (1=Lb1/Vb1, 2=Lb2/Vb2, 3=Lb3/Vb3)
+function paramToBarrierIdx(id){
+  if(!id||id==='none') return null;
+  if(id==='sLb1'||id==='sVb1') return 1;
+  if(id==='sLb2'||id==='sVb2') return 2;
+  if(id==='sLb3'||id==='sVb3') return 3;
+  return null;
+}
+const cBrFillActive='rgba(239,159,39,.55)', cBrLineActive='#EF9F27';
+const cPsiFillDefault='rgba(55,138,221,.18)';
+
+function setBarrierHighlight(ids, on){
+  const activeIdxs=on ? new Set(ids.map(paramToBarrierIdx).filter(x=>x!==null)) : new Set();
+  for(const ch of [chartV,chartPsi]){
+    for(let i=1;i<=3;i++){
+      const active=activeIdxs.has(i);
+      ch.data.datasets[i].backgroundColor=active?cBrFillActive:
+        (ch===chartV?cBrFill:cPsiFillDefault);
+      ch.data.datasets[i].borderColor=active?cBrLineActive:cBrLine;
+    }
+    ch.update('none');
+  }
+}
+
+// Compute all barrier param ids that will change when `id` is dragged
+function affectedBarrierIds(id){
+  const affected=new Set([id]);
+  // linkL: Lb1↔Lb3 equality
+  if(linkL){
+    if(id==='sLb1') affected.add('sLb3');
+    else if(id==='sLb3') affected.add('sLb1');
+  }
+  // linkLAll: all Lb move together
+  if(linkLAll && (id==='sLb1'||id==='sLb2'||id==='sLb3')){
+    affected.add('sLb1');affected.add('sLb2');affected.add('sLb3');
+  }
+  // linkV: all Vb move together
+  if(linkV && (id==='sVb1'||id==='sVb2'||id==='sVb3')){
+    affected.add('sVb1');affected.add('sVb2');affected.add('sVb3');
+  }
+  // linkV13: Vb1↔Vb3 equality
+  if(linkV13){
+    if(id==='sVb1') affected.add('sVb3');
+    else if(id==='sVb3') affected.add('sVb1');
+  }
+  return [...affected];
+}
+
+// Push history + recapture delta-link pivots on pointerdown
+['sLb1','sLb2','sLb3','sVb1','sVb2','sVb3'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.addEventListener('pointerdown',()=>{
+    pushHistory();
+    if(linkLAll) pivLb=[getVal('sLb1'),getVal('sLb2'),getVal('sLb3')];
+    if(linkL) pivL13=[getVal('sLb1'),getVal('sLb3')];
+    if(linkV) pivVb=[getVal('sVb1'),getVal('sVb2'),getVal('sVb3')];
+    setBarrierHighlight(affectedBarrierIds(id),true);
+  });
+  ['pointerup','pointercancel'].forEach(e=>el.addEventListener(e,()=>setBarrierHighlight(affectedBarrierIds(id),false)));
+});
+
+// Wire pair slider
+function pairHighlightIds(){
+  return SWEEP_PARAM_IDS.filter(id=>sweepActive[id]);
+}
+const sPairEl=document.getElementById('sPair');
+if(sPairEl){
+  sPairEl.addEventListener('pointerdown',()=>{if(pairOn) setBarrierHighlight(pairHighlightIds(),true);});
+  ['pointerup','pointercancel'].forEach(e=>sPairEl.addEventListener(e,()=>setBarrierHighlight(pairHighlightIds(),false)));
+}
+
+function exportParams(){
+  const Lb1=getVal('sLb1'),Lb2=getVal('sLb2'),Lb3=getVal('sLb3');
+  const Vb1=getVal('sVb1'),Vb2=getVal('sVb2'),Vb3=getVal('sVb3');
+  const Lw1=getVal('sLw1'),Lw2=getVal('sLw2');
+  const lines=[
+    `Lb1 = ${Lb1.toFixed(3)} nm`,
+    `Lb2 = ${Lb2.toFixed(3)} nm`,
+    `Lb3 = ${Lb3.toFixed(3)} nm`,
+    ``,
+    `Vb1 = ${Vb1.toFixed(3)} eV`,
+    `Vb2 = ${Vb2.toFixed(3)} eV`,
+    `Vb3 = ${Vb3.toFixed(3)} eV`,
+    ``,
+    `Lw1 = ${Lw1.toFixed(4)} nm`,
+    `Lw2 = ${Lw2.toFixed(4)} nm`,
+  ];
+  const blob=new Blob([lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`params_Lb${Lb1.toFixed(3)}_${Lb2.toFixed(3)}_${Lb3.toFixed(3)}.txt`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+function exportCSV(){
+  if(!_lastRegs||!_lastEs||!_lastTs){alert('No data yet — move a slider first.');return;}
+
+  const Lb1=getVal('sLb1'),Lb2=getVal('sLb2'),Lb3=getVal('sLb3');
+  const Vb1=getVal('sVb1'),Vb2=getVal('sVb2'),Vb3=getVal('sVb3');
+  const Lw1=getVal('sLw1'),Lw2=getVal('sLw2');
+
+  const rows=[];
+  rows.push('# RTS Explorer export');
+  rows.push('# Lb1_nm,Lb2_nm,Lb3_nm,Vb1_eV,Vb2_eV,Vb3_eV,Lw1_nm,Lw2_nm');
+  rows.push(`${Lb1},${Lb2},${Lb3},${Vb1},${Vb2},${Vb3},${Lw1},${Lw2}`);
+
+  rows.push('','# T_E','# E_eV,T');
+  for(let i=0;i<_lastEs.length;i++)
+    rows.push(`${_lastEs[i].toFixed(6)},${_lastTs[i].toFixed(8)}`);
+
+  if(_lastE1!==null){
+    const{xs,psi2}=computePsi(_lastE1,_lastRegs);
+    rows.push('',`# PSI2_E1`,`# E1_eV=${_lastE1.toFixed(6)}`,`# x_nm,psi2_norm`);
+    for(let i=0;i<xs.length;i++) rows.push(`${xs[i].toFixed(6)},${psi2[i].toFixed(8)}`);
+  }
+  if(_lastE2!==null){
+    const{xs,psi2}=computePsi(_lastE2,_lastRegs);
+    rows.push('',`# PSI2_E2`,`# E2_eV=${_lastE2.toFixed(6)}`,`# x_nm,psi2_norm`);
+    for(let i=0;i<xs.length;i++) rows.push(`${xs[i].toFixed(6)},${psi2[i].toFixed(8)}`);
+  }
+
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`rts_Lb${Lb1}_${Lb2}_${Lb3}_Lw${Lw1}_${Lw2}_Vb${Vb1}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+// ── Event listeners ─────────────────────────────────────────────────────────
+// Text input → slider with custom keyboard steps
+function wireValInput(k, fine, coarse, extraFine){
+  const nel=document.getElementById('v'+k);
+  const sel=document.getElementById('s'+k);
+  if(!nel||!sel)return;
+  const isLw=(k==='Lw1'||k==='Lw2');
+  function commit(v){
+    if(isNaN(v))return;
+    v=Math.max(+sel.min,Math.min(+sel.max,v));
+    sel.value=v;
+    nel.value=isLw?v.toFixed(4):v.toFixed(3);
+    update('s'+k);
+  }
+  nel.addEventListener('keydown',function(e){
+    const cur=parseFloat(this.value)||0;
+    if(e.key==='ArrowUp'){
+      e.preventDefault();pushHistory();
+      const s=extraFine&&e.shiftKey?extraFine:fine;
+      commit(+(cur+s).toFixed(6));
+    } else if(e.key==='ArrowDown'){
+      e.preventDefault();pushHistory();
+      const s=extraFine&&e.shiftKey?extraFine:fine;
+      commit(+(cur-s).toFixed(6));
+    } else if(e.key==='ArrowRight'){e.preventDefault();pushHistory();commit(+(cur+coarse).toFixed(6));}
+    else if(e.key==='ArrowLeft'){e.preventDefault();pushHistory();commit(+(cur-coarse).toFixed(6));}
+    else if(e.key==='Enter'){pushHistory();commit(parseFloat(this.value));this.blur();}
+  });
+  nel.addEventListener('blur',function(){pushHistory();commit(parseFloat(this.value)||+sel.value);});
+  nel.addEventListener('focus',function(){this.select();});
+}
+wireValInput('Lb1',0.01,0.1); wireValInput('Lb2',0.01,0.1); wireValInput('Lb3',0.01,0.1);
+wireValInput('Vb1',0.01,0.1); wireValInput('Vb2',0.01,0.1); wireValInput('Vb3',0.01,0.1);
+wireValInput('Lw1',0.01,0.1,0.001); wireValInput('Lw2',0.01,0.1,0.001);
+
+// Wire spinner ▲▼ buttons
+function wireSpinner(k, fine, coarse){
+  const nel=document.getElementById('v'+k);
+  const sel=document.getElementById('s'+k);
+  if(!nel||!sel)return;
+  const isLw=(k==='Lw1'||k==='Lw2');
+  function commit(v){
+    if(isNaN(v))return;
+    v=Math.max(+sel.min,Math.min(+sel.max,v));
+    sel.value=v; nel.value=isLw?v.toFixed(4):v.toFixed(3);
+    update('s'+k);
+  }
+  const box=document.getElementById('spn_v'+k);
+  if(!box)return;
+  const upBtn=box.querySelector('span:first-child');
+  const dnBtn=box.querySelector('span:last-child');
+  upBtn.addEventListener('click',()=>{pushHistory();commit(+(parseFloat(nel.value||0)+fine).toFixed(6));});
+  dnBtn.addEventListener('click',()=>{pushHistory();commit(+(parseFloat(nel.value||0)-fine).toFixed(6));});
+}
+['Lb1','Lb2','Lb3','Vb1','Vb2','Vb3','Lw1','Lw2'].forEach(k=>{
+  const isLw=(k==='Lw1'||k==='Lw2');
+  wireSpinner(k, isLw?0.001:0.01, isLw?0.01:0.1);
+});
+
+// Max range controls
+function applyMaxRange(){
+  const mLb=+document.getElementById('maxLb').value||6;
+  const mVb=+document.getElementById('maxVb').value||4;
+  const mLw=+document.getElementById('maxLw').value||4;
+  ['sLb1','sLb2','sLb3'].forEach(id=>document.getElementById(id).max=mLb);
+  ['sVb1','sVb2','sVb3'].forEach(id=>document.getElementById(id).max=mVb);
+  ['sLw1','sLw2'].forEach(id=>document.getElementById(id).max=mLw);
+}
+['maxLb','maxVb','maxLw'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',applyMaxRange);});
+
+// Push history + input listeners for remaining sliders (Lw, Comp, Pair)
+['sLb1','sLb2','sLb3','sVb1','sVb2','sVb3','sLw1','sLw2','sPair'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  if(!['sLb1','sLb2','sLb3','sVb1','sVb2','sVb3'].includes(id)){
+    el.addEventListener('pointerdown',()=>{
+      pushHistory();
+      if((id==='sLw1'||id==='sLw2')&&linkW) pivLw=[getVal('sLw1'),getVal('sLw2')];
+    });
+  }
+  el.addEventListener('input',()=>{
+    update(id);
+    if(el.closest('.ctrl-row')) styleRangeSlider(el);
+  });
+});
+loadPreset('default');
+
+// Range slider: purple fill + dark grey empty track (webkit gradient trick)
+function styleRangeSlider(el){
+  const min=+el.min||0,max=+el.max||100,val=+el.value||0;
+  const pct=((val-min)/(max-min)*100).toFixed(2);
+  el.style.background=`linear-gradient(to right,#7F77DD 0%,#7F77DD ${pct}%,#3a3f4b ${pct}%,#3a3f4b 100%)`;
+}
+function styleAllSliders(){
+  document.querySelectorAll('.ctrl-row input[type=range]').forEach(styleRangeSlider);
+}
+styleAllSliders();
+</script>
+</body>
+</html>
